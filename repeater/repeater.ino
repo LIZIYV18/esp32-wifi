@@ -1,8 +1,8 @@
 #include <WiFi.h>
 #include <Adafruit_NeoPixel.h>
 
-const char* STA_SSID = "seewo-8A6FC5";
-const char* STA_PASS = "12345678";
+const char* STA_SSID = "进不来吧?杂鱼~";
+const char* STA_PASS = "jblb?zy~";
 
 const char* AP_SSID = "ESP32-S3-Repeater";
 const char* AP_PASS = "12345678";
