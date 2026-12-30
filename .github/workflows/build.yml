@@ -5,14 +5,18 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
 
+      # 用官方 Action 安装 arduino-cli，会自动配置好 PATH
+      - name: 安装 arduino-cli
+        uses: arduino/setup-arduino-cli@v2
+        with:
+          version: latest
+
       - name: 安装编译工具
         run: |
-          curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh | sh
-          echo "$HOME/bin" >> $GITHUB_PATH
           pip install --break-system-packages esptool
 
       - name: 安装ESP32环境
@@ -25,7 +29,7 @@ jobs:
 
       - name: 编译代码
         run: |
-          arduino-cli compile --fqbn esp32:esp32:esp32s3 --output-dir out repeater
+          arduino-cli compile --fqbn esp32:esp32:esp32s3 --library ./repeater --output-dir out repeater
 
       - name: 合并固件
         run: |
