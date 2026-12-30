@@ -1,0 +1,50 @@
+name: 自动编译中继固件
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装编译工具
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh | sh
+          echo "$HOME/bin" >> $GITHUB_PATH
+          pip install --break-system-packages esptool
+
+      - name: 安装ESP32环境
+        run: |
+          arduino-cli config init --overwrite
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32
+          arduino-cli lib install "Adafruit NeoPixel"
+
+      - name: 编译代码
+        run: |
+          arduino-cli compile --fqbn esp32:esp32:esp32s3 --output-dir out repeater
+
+      - name: 合并固件
+        run: |
+          BOOT_APP0=$(find ~/.arduino15/packages/esp32 -name "boot_app0.bin" | head -n 1)
+          if [ -n "$BOOT_APP0" ]; then
+            python3 -m esptool --chip esp32s3 merge_bin -o esp32_repeater.bin --flash_mode keep --flash_size keep \
+              0x0 out/repeater.ino.bootloader.bin \
+              0x8000 out/repeater.ino.partitions.bin \
+              0xe000 "$BOOT_APP0" \
+              0x10000 out/repeater.ino.bin
+          else
+            python3 -m esptool --chip esp32s3 merge_bin -o esp32_repeater.bin --flash_mode keep --flash_size keep \
+              0x0 out/repeater.ino.bootloader.bin \
+              0x8000 out/repeater.ino.partitions.bin \
+              0x10000 out/repeater.ino.bin
+          fi
+
+      - name: 上传固件
+        uses: actions/upload-artifact@v4
+        with:
+          name: esp32-repeater-bin
+          path: esp32_repeater.bin
