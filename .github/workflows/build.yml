@@ -9,15 +9,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # 用官方 Action 安装 arduino-cli，会自动配置好 PATH
-      - name: 安装 arduino-cli
-        uses: arduino/setup-arduino-cli@v2
-        with:
-          version: latest
-
       - name: 安装编译工具
         run: |
-          pip install --break-system-packages esptool
+          mkdir -p "$HOME/bin"
+          curl -fsSL https://downloads.arduino.cc/arduino-cli/arduino-cli_latest_Linux_64bit.tar.gz | tar -xz -C "$HOME/bin" arduino-cli
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          pip install esptool
 
       - name: 安装ESP32环境
         run: |
@@ -29,7 +26,7 @@ jobs:
 
       - name: 编译代码
         run: |
-          arduino-cli compile --fqbn esp32:esp32:esp32s3 --library ./repeater --output-dir out repeater
+          arduino-cli compile --fqbn esp32:esp32:esp32s3 --output-dir out repeater
 
       - name: 合并固件
         run: |
